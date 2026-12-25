@@ -25,6 +25,7 @@ cd <repo-folder>
 The original dataset (~4.5 GB) is split into chunks to comply with GitHub file size limits.
 1. Download `part_00001_chunk_01.parquet`, `part_00001_chunk_02.parquet`, and `part_00001_chunk_03.parquet` from the [GitHub Releases](<your-release-url>).
 2. Place these files into your `data_samples/` directory.
+Incase: If the user requires more data , they can get further more parquets from HuggingFace Major-TOM-Core-S2 database.
 
 ### 3. Install Dependencies
 ```bash
