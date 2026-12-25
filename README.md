@@ -1,1 +1,1 @@
-# SatSearch---Satellite-Imagery-Search
+# SatSearch:Satellite-Imagery-Search
