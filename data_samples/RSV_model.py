@@ -140,17 +140,24 @@ if __name__ == "__main__":
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Using device: {device}")
     
-    # Run test extraction on first 8 tiles to verify complete end-to-end pipeline
+    # Extract ALL 500 tiles for RSV embedding database
+    print("=" * 60)
+    print("Extracting embeddings for ALL 500 tiles...")
+    print("=" * 60)
     embeddings, meta = extract_embeddings(
         parquet_path=PARQUET_FILE,
         output_dir=OUTPUT_DIR,
         backbone_name="resnet50",
-        batch_size=4,
-        max_tiles=None,           # Extract first 8 tiles for verification
-        use_thumbnail=False,    # Use true 16-bit Sentinel-2 bands composite
+        batch_size=8,              # Faster batch size
+        max_tiles=None,            # None = process all tiles (500)
+        use_thumbnail=False,         # Use true 16-bit Sentinel-2 bands composite
         device=device
     )
     
-    print("\nVerification Checks:")
-    print(f" - Matrix Shape: {embeddings.shape} (Expected: [8, 2048])")
+    print("\n" + "=" * 60)
+    print("FINAL VERIFICATION")
+    print("=" * 60)
+    print(f" - Matrix Shape: {embeddings.shape} (Expected: [500, 2048])")
+    print(f" - Num Metadata Entries: {len(meta)}")
     print(f" - L2 Norm Check (Row 0): {np.linalg.norm(embeddings[0]):.4f} (Expected: 1.0000)")
+    print("=" * 60)
