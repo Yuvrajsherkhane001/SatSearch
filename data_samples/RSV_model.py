@@ -146,7 +146,7 @@ if __name__ == "__main__":
         output_dir=OUTPUT_DIR,
         backbone_name="resnet50",
         batch_size=4,
-        max_tiles=8,           # Extract first 8 tiles for verification
+        max_tiles=None,           # Extract first 8 tiles for verification
         use_thumbnail=False,    # Use true 16-bit Sentinel-2 bands composite
         device=device
     )
