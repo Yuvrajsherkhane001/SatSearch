@@ -1,0 +1,42 @@
+[
+  {
+    "index": 0,
+    "product_id": "S2A_MSIL2A_20230119T161811_N0509_R111_T01CDJ_20230119T194553",
+    "grid_cell": "922D_249L"
+  },
+  {
+    "index": 1,
+    "product_id": "S2B_MSIL2A_20181219T162339_N9999_R011_T01CEJ_20230421T203838",
+    "grid_cell": "922D_245L"
+  },
+  {
+    "index": 2,
+    "product_id": "S2A_MSIL2A_20200119T155811_N9999_R025_T01CEJ_20230127T025623",
+    "grid_cell": "922D_244L"
+  },
+  {
+    "index": 3,
+    "product_id": "S2A_MSIL2A_20210103T155811_N9999_R025_T01CEJ_20230318T230932",
+    "grid_cell": "922D_243L"
+  },
+  {
+    "index": 4,
+    "product_id": "S2B_MSIL2A_20181220T155319_N9999_R025_T01CEJ_20230421T215833",
+    "grid_cell": "922D_242L"
+  },
+  {
+    "index": 5,
+    "product_id": "S2B_MSIL2A_20181220T155319_N9999_R025_T01CEJ_20230421T215833",
+    "grid_cell": "922D_241L"
+  },
+  {
+    "index": 6,
+    "product_id": "S2B_MSIL2A_20201027T154319_N0500_R125_T01CEJ_20230307T143528",
+    "grid_cell": "922D_240L"
+  },
+  {
+    "index": 7,
+    "product_id": "S2B_MSIL2A_20230111T160329_N0509_R068_T01CEJ_20230111T192906",
+    "grid_cell": "922D_239L"
+  }
+]
