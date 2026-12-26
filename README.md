@@ -55,3 +55,28 @@ Run the following scripts in order to build your local environment:
 - `search_similarity.py`: Utility for cosine similarity search.
 - `qdrant_storage/`: (Generated) Local vector database.
 - `output/`: (Generated) Embeddings and metadata.
+## Task 3: Qdrant Vector Database Integration
+
+### Implementation
+- Local persistent Qdrant vector database.
+- Storage of 500 satellite image embeddings with 2048 dimensions.
+- Metadata storage including index, product ID, and grid cell.
+- Batch insertion with 100 records per batch.
+- Embedding and metadata validation.
+- Cosine similarity-based retrieval.
+- Portable file paths and non-destructive upsert operations.
+
+### Execution
+
+```bash
+python data_samples/vector_db_qdrant.py
+```
+
+### Testing Results
+- Total stored records: 500
+- Database persistence: Passed
+- Metadata retrieval: Passed
+- Similarity search execution: Passed
+
+### Observation
+Among the 500 input embeddings, 191 are unique. Embedding quality requires further verification.
