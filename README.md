@@ -2,81 +2,108 @@
 
 # Remote-Sensing Vision (RSV) Embedding Pipeline
 
-This project provides an end-to-end pipeline to extract high-dimensional embeddings from Sentinel-2 satellite imagery tiles. It processes 16-bit TIFF bands from parquet tiles, generates 2048-dimensional embeddings using a ResNet50 backbone, and indexes them into a Qdrant vector database for efficient similarity search.
+This project provides an end-to-end pipeline to extract high-dimensional embeddings from Sentinel-2 satellite imagery tiles (`Major-TOM/Core-S2L2A` dataset). It processes 16-bit multi-spectral TIFF bands or pre-rendered RGB thumbnails, generates 2048-dimensional embeddings using a ResNet50 backbone, and indexes them into a Qdrant vector database for fast similarity search.
 
-## Features
-- **Preprocessing**: Reads Sentinel-2 16-bit bands directly from parquet.
-- **Embedding Extraction**: ResNet50 backbone (L2-normalized embeddings).
-- **Vector Search**: Local Qdrant database integration for fast similarity lookups.
+---
 
-## Prerequisites
-- Python 3.x
-- `torch`, `torchvision`, `timm`, `pyarrow`, `numpy`, `pandas`, `qdrant-client`
+## Key Features
+- **Data Ingestion & Preprocessing**: Reads Sentinel-2 16-bit TIFF bands (B04 Red, B03 Green, B02 Blue) or streams pre-rendered RGB thumbnails directly from Hugging Face.
+- **Deep Feature Extraction**: Pre-trained ResNet50 backbone yielding 2048-dimensional L2-normalized feature vectors.
+- **Vector Search Engine**: Fast similarity search using cosine distance in a local persistent Qdrant database.
+- **Deduplicated Streaming**: Capable of streaming up to 2,500 unique tiles directly from Hugging Face without storing massive dataset files locally.
 
-## Setup & Quick Start
+---
+
+## Setup & Installation
 
 ### 1. Clone the Repository
 ```bash
 git clone <your-repo-url>
-cd <repo-folder>
+cd SatSearch
 ```
 
-### 2. Download Source Data
-The original dataset (~4.5 GB) is split into chunks to comply with GitHub file size limits.
-1. Download `part_00001_chunk_01.parquet`, `part_00001_chunk_02.parquet`, and `part_00001_chunk_03.parquet` from the [GitHub Releases](<your-release-url>).
-2. Place these files into your `data_samples/` directory.
-3. Incase: If the user requires more data , they can get further more parquets from HuggingFace Major-TOM-Core-S2 database.
-    Download steps : HuggingFace -> search for "Major-TOM/Core-S2L2A" -> Files and versions -> Images -> download the parquet files.
-
-### 3. Install Dependencies
+### 2. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Build the Pipeline
-Run the following scripts in order to build your local environment:
+---
 
-1. **Extract Embeddings**:
+## Project Structure & Core Modules
+
+Below is an overview of all core scripts in `data_samples/` and their respective responsibilities:
+Incase: If the user requires more data , they can get further more parquets from HuggingFace Major-TOM-Core-S2 database.
+    Download steps : HuggingFace -> search for "Major-TOM/Core-S2L2A" -> Files and versions -> Images -> download the parquet files.
+
+
+### 1. `data_samples/preprocessing.py`
+Custom `Sentinel2ParquetDataset` PyTorch `Dataset` loader for local Parquet files.
+- Reads 16-bit Sentinel-2 bands (`B04`, `B03`, `B02`) directly from raw Parquet files using `pyarrow`.
+- Constructs an RGB composite, scales ground reflectance values to `[0, 255]`, resizes images to `224x224`, and applies standard ImageNet normalization.
+- Supports using the pre-rendered `thumbnail` image for fast debugging.
+
+### 2. `data_samples/RSV_model.py`
+Defines the deep learning feature extraction architecture (`RSVEmbeddingModel`).
+- Wraps pre-trained vision backbones (`resnet50`, `resnet18`, `vit_b_16`).
+- Removes classification heads to output raw feature vectors (e.g., 2048 dimensions for ResNet50).
+- Applies L2-normalization on embeddings so cosine similarity can be efficiently calculated via dot product.
+- Extracts embeddings for local Parquet datasets and saves outputs (`.npy` matrix and `.json` metadata).
+
+### 3. `data_samples/stream_extraction.py`
+Streaming feature extraction script.
+- Uses Hugging Face `datasets.load_dataset(..., streaming=True)` to stream tiles directly from `Major-TOM/Core-S2L2A`.
+- Deduplicates tiles on-the-fly using `product_id` to ensure unique coverage.
+- Extracts embeddings for **2,500 unique tiles** without downloading fullParquet files locally.
+- Outputs `output/embeddings_resnet50_streamed.npy` and `output/metadata_resnet50_streamed.json`.
+
+### 4. `data_samples/vector_db_qdrant.py`
+Vector database management using Qdrant.
+- Loads extracted embeddings (`.npy`) and metadata (`.json`).
+- Initializes a local, persistent Qdrant collection (`satellite_tiles_resnet50`) configured with Cosine Distance.
+- Upserts vector points alongside payload attributes (`product_id`, `grid_cell`, `index`).
+- Executes sample similarity queries against the vector database.
+
+### 5. `data_samples/search_similarity.py`
+Standalone similarity search engine.
+- Loads `.npy` embeddings and `.json` metadata into memory.
+- Performs exact cosine similarity search using NumPy dot products.
+- Supports querying by tile index or `product_id` and formats Top-K visual matches.
+
+---
+
+## Workflow / How to Run
+
+### Option A: Streaming Pipeline (Recommended)
+Extract 2,500 unique tile embeddings directly via streaming and ingest into Qdrant:
+
+1. **Stream & Extract Embeddings (2,500 unique tiles)**:
    ```bash
-   python data_samples/RSV_model.py
+   python data_samples/stream_extraction.py
    ```
-   *This generates `output/embeddings_resnet50.npy` and `output/metadata_resnet50.json`.*
+   *Generates `output/embeddings_resnet50_streamed.npy` and `output/metadata_resnet50_streamed.json`.*
 
-2. **Index into Qdrant**:
+2. **Ingest into Qdrant Vector DB**:
    ```bash
    python data_samples/vector_db_qdrant.py
    ```
-   *This initializes a local Qdrant database in `data_samples/qdrant_storage/` and ingests all embeddings.*
+   *Ingests all streamed vectors into `data_samples/qdrant_storage/`.*
 
-## File Structure
-- `preprocessing.py`: Handles raw Sentinel-2 parquet tile reading.
-- `RSV_model.py`: Model inference script.
-- `vector_db_qdrant.py`: Qdrant ingestion and search logic.
-- `search_similarity.py`: Utility for cosine similarity search.
-- `qdrant_storage/`: (Generated) Local vector database.
-- `output/`: (Generated) Embeddings and metadata.
-## Task 3: Qdrant Vector Database Integration
+---
 
-### Implementation
-- Local persistent Qdrant vector database.
-- Storage of 500 satellite image embeddings with 2048 dimensions.
-- Metadata storage including index, product ID, and grid cell.
-- Batch insertion with 100 records per batch.
-- Embedding and metadata validation.
-- Cosine similarity-based retrieval.
-- Portable file paths and non-destructive upsert operations.
+### Option B: Local Parquet File Pipeline
+If working with a local `.parquet` file:
 
-### Execution
+1. **Verify Preprocessing**:
+   ```bash
+   python data_samples/preprocessing.py
+   ```
 
-```bash
-python data_samples/vector_db_qdrant.py
-```
+2. **Extract Local Embeddings**:
+   ```bash
+   python data_samples/RSV_model.py
+   ```
 
-### Testing Results
-- Total stored records: 500
-- Database persistence: Passed
-- Metadata retrieval: Passed
-- Similarity search execution: Passed
-
-### Observation
-Among the 500 input embeddings, 191 are unique. Embedding quality requires further verification.
+3. **Run Cosine Similarity Search directly**:
+   ```bash
+   python data_samples/search_similarity.py
+   ```
