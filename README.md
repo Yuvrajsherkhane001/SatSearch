@@ -57,11 +57,29 @@ Streaming feature extraction script.
 - Outputs `output/embeddings_resnet50_streamed.npy` and `output/metadata_resnet50_streamed.json`.
 
 ### 4. `data_samples/vector_db_qdrant.py`
+
 Vector database management using Qdrant.
-- Loads extracted embeddings (`.npy`) and metadata (`.json`).
-- Initializes a local, persistent Qdrant collection (`satellite_tiles_resnet50`) configured with Cosine Distance.
-- Upserts vector points alongside payload attributes (`product_id`, `grid_cell`, `index`).
-- Executes sample similarity queries against the vector database.
+
+- Loads 2,500 streamed embeddings and their corresponding metadata.
+- Validates embedding shape, metadata count, and numerical values.
+- Initializes a persistent Qdrant collection (`satellite_tiles_resnet50`) using cosine distance.
+- Inserts vectors and metadata in batches of 100.
+- Supports similarity search and metadata retrieval.
+
+**Validation and Testing Results**
+
+| Parameter | Result |
+|---|---|
+| Total embeddings | 2,500 |
+| Vector dimensions | 2,048 |
+| Metadata records | 2,500 |
+| Unique record IDs | 2,500 |
+| Unique embedding vectors | 959 |
+| Database persistence | Passed |
+| Similarity search | Passed |
+| Metadata retrieval | Passed |
+
+**Observation:** Although all 2,500 record IDs are unique, only 959 embedding vectors are distinct. All records have been successfully indexed. Embedding duplication requires further investigation.
 
 ### 5. `data_samples/search_similarity.py`
 Standalone similarity search engine.
