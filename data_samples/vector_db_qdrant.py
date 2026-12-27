@@ -8,8 +8,8 @@ from qdrant_client import QdrantClient, models
 
 BASE_DIR = Path(__file__).resolve().parent
 
-EMBEDDINGS_PATH = BASE_DIR / "output" / "embeddings_resnet50.npy"
-METADATA_PATH = BASE_DIR / "output" / "metadata_resnet50.json"
+EMBEDDINGS_PATH = BASE_DIR / "output" / "embeddings_resnet50_streamed.npy"
+METADATA_PATH = BASE_DIR / "output" / "metadata_resnet50_streamed.json"
 STORAGE_DIR = BASE_DIR / "qdrant_storage"
 
 COLLECTION_NAME = "satellite_tiles_resnet50"
